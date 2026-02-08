@@ -1,64 +1,95 @@
 # Polymarket Weather Scanner
 
-A real-time scanner that detects trading opportunities on Polymarket weather markets by comparing market prices with actual weather forecasts.
+Scanner en temps réel qui détecte les opportunités de trading sur les marchés météo Polymarket en comparant les prix de marché avec les prévisions météo multi-modèles.
 
-## How It Works
+## Principe
 
-The scanner identifies **edge** (advantage) by comparing:
-- **Market prices**: What traders are betting on Polymarket
-- **Weather forecasts**: Real predictions from Open-Meteo API
+Le scanner identifie un **edge** (avantage statistique) en comparant :
+- **Prix de marché** : ce que les traders parient sur Polymarket
+- **Prévisions météo** : prédictions réelles de 6 modèles (ECMWF, GFS, ICON, GEM, JMA, Météo-France)
 
-**Example**: If the weather API predicts 35.2°F with 89% confidence but the market prices "34-35°F" at only 41%, there's a +48% edge → potential buying opportunity.
+**Exemple** : Si les modèles météo prédisent 35.2°F avec 89% de confiance mais que le marché price "34-35°F" à seulement 41%, il y a un edge de +48% → opportunité d'achat.
 
-## Quick Start
+## Installation
+
+### Prérequis
+
+- [Node.js](https://nodejs.org/) v18 ou supérieur
+- npm (inclus avec Node.js)
+- Git
+
+### Étapes
 
 ```bash
-# Install dependencies
+# 1. Cloner le repo
+git clone https://github.com/Lame34/polymarket-weather-scanner.git
+
+# 2. Aller dans le dossier
+cd polymarket-weather-scanner
+
+# 3. Installer les dépendances
 npm install
 
-# Start development server
+# 4. Lancer le serveur de développement
 npm run dev
+```
 
-# Build for production
+L'application sera accessible sur `http://localhost:5173`.
+
+### Build production
+
+```bash
 npm run build
+npm run preview
 ```
 
 ## Configuration
 
-Edit `src/constants/config.js` to configure:
+Modifier `src/constants/config.js` pour ajuster :
 
-- `USE_MOCK_DATA`: Set to `true` for demo data, `false` for live API
-- `AUTO_REFRESH_INTERVAL`: How often to refresh data (default: 60s)
-- `MIN_VOLUME_USD`: Minimum volume to display markets
+| Paramètre | Défaut | Description |
+|-----------|--------|-------------|
+| `AUTO_REFRESH_INTERVAL` | `60000` | Intervalle de rafraîchissement (ms) |
+| `MIN_VOLUME_USD` | `100` | Volume minimum pour afficher un marché |
+| `MAX_MARKETS` | `50` | Nombre max de marchés affichés |
+| `POLYMARKET_FEE` | `0.02` | Frais Polymarket (2%) |
 
-## Signal Thresholds
+## Signaux de trading
 
-| Signal | Edge | Color |
-|--------|------|-------|
-| 🔥 STRONG BUY | > 20% | Green |
-| ✅ BUY | > 10% | Light Green |
-| ⚠️ WATCH | > 5% | Yellow |
-| ➖ PASS | < 5% | Gray |
+| Signal | Edge | Action |
+|--------|------|--------|
+| ACHAT FORT | > 20% | Entrée agressive |
+| ACHAT | > 10% | Entrée standard |
+| SURVEILLER | > 5% | Attendre confirmation |
+| PASSER | < 5% | Pas d'action |
 
-## Tech Stack
+## Stack technique
 
 - React 18 + Vite
 - TailwindCSS
 - Lucide React Icons
-- Open-Meteo API (weather data)
-- Polymarket Gamma API (market data)
+- Open-Meteo API (données météo multi-modèles)
+- Polymarket Gamma API (données de marché)
 
-## Project Structure
+## Structure du projet
 
 ```
 src/
-├── components/      # UI components
-├── constants/       # Configuration, cities, thresholds
-├── hooks/          # React hooks for data fetching
-├── services/       # API integrations
-└── utils/          # Helper functions
+├── components/      # Composants UI React
+├── constants/       # Configuration, villes, seuils
+├── hooks/           # Hooks React (fetch + analyse)
+├── services/        # Intégrations API
+└── utils/           # Fonctions utilitaires
 ```
+
+## APIs utilisées
+
+| API | Usage | Authentification |
+|-----|-------|-----------------|
+| [Open-Meteo](https://open-meteo.com) | Prévisions météo 6 modèles | Aucune (gratuit) |
+| [Polymarket Gamma](https://gamma-api.polymarket.com) | Prix des marchés | Aucune |
+| [NWS](https://api.weather.gov) | Prévisions officielles US | Aucune |
 
 ## Disclaimer
 
-This is not financial advice. Always do your own research before trading.
+Ceci n'est pas un conseil financier. Faites toujours vos propres recherches avant de trader.
